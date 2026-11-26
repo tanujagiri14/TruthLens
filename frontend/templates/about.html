@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}TruthLens — Methodology, Architecture &amp; Responsible AI{% endblock %}
+
+{% block content %}
+<div class="pt-2 pb-5">
+  <!-- Header -->
+  <div class="text-center mb-5">
+    <span class="tl-hero-badge mb-2">
+      <i class="fa-solid fa-graduation-cap"></i> Technical Documentation &amp; Ethics
+    </span>
+    <h2 class="display-6 fw-bold text-light mb-2">Methodology &amp; Machine Learning Architecture</h2>
+    <p class="lead text-secondary mx-auto" style="max-width: 750px;">
+      How TruthLens analyzes linguistic credibility patterns, transforms text into mathematical vectors, and generates probabilistic estimates.
+    </p>
+  </div>
+
+  <div class="row g-4 justify-content-center">
+    <div class="col-lg-10">
+
+      <!-- Section 1: Overview -->
+      <div class="tl-glass-panel p-4 p-md-5 mb-4">
+        <h4 class="fw-bold text-light mb-3 d-flex align-items-center gap-2">
+          <i class="fa-solid fa-circle-nodes text-primary"></i> 1. System Overview
+        </h4>
+        <p class="text-secondary leading-relaxed">
+          <strong>TruthLens</strong> is an AI-powered text credibility analysis system designed to help users identify potentially misleading, sensationalist, or fabricated news articles and headlines. Rather than performing manual database lookups, TruthLens uses Natural Language Processing (NLP) and supervised Machine Learning algorithms trained on tens of thousands of verified and false news articles to detect subtle lexical, rhetorical, and syntactic patterns.
+        </p>
+      </div>
+
+      <!-- Section 2: NLP Preprocessing Pipeline -->
+      <div class="tl-glass-panel p-4 p-md-5 mb-4">
+        <h4 class="fw-bold text-light mb-3 d-flex align-items-center gap-2">
+          <i class="fa-solid fa-filter text-cyan"></i> 2. NLP Preprocessing Pipeline
+        </h4>
+        <p class="text-secondary">
+          Raw news text contains structural artifacts, publisher signatures, and formatting anomalies that can introduce algorithmic bias if not handled properly:
+        </p>
+        <ul class="text-secondary d-flex flex-column gap-2 mb-4">
+          <li>
+            <strong class="text-light">Publisher Watermark Stripping:</strong> Removes agency prefixes such as <code>WASHINGTON (Reuters) - </code> and publisher photo credits that could allow a model to take trivial shortcuts instead of learning stylistic features.
+          </li>
+          <li>
+            <strong class="text-light">HTML &amp; URL Normalization:</strong> Strips markup tags, web links, email addresses, and Twitter handles to prevent hyperlinking bias.
+          </li>
+          <li>
+            <strong class="text-light">Contraction Expansion:</strong> Normalizes common contractions (e.g., <code>don't</code> &rarr; <code>do not</code>, <code>can't</code> &rarr; <code>cannot</code>) to ensure consistent tokenization.
+          </li>
+          <li>
+            <strong class="text-light">Stylometric Telemetry:</strong> Calculates uppercase letter frequencies, exclamation densities, and sensational keywords before normalization to quantify stylistic intensity.
+          </li>
+        </ul>
+      </div>
+
+      <!-- Section 3: Feature Extraction (TF-IDF) -->
+      <div class="tl-glass-panel p-4 p-md-5 mb-4">
+        <h4 class="fw-bold text-light mb-3 d-flex align-items-center gap-2">
+          <i class="fa-solid fa-calculator text-warning"></i> 3. Feature Extraction via TF-IDF
+        </h4>
+        <p class="text-secondary">
+          Cleaned text is mapped into high-dimensional numerical space using <strong>Term Frequency-Inverse Document Frequency (TF-IDF)</strong> vectorization:
+        </p>
+        <div class="p-3 rounded-3 mb-3" style="background: rgba(0,0,0,0.4); border: 1px solid var(--tl-border); font-family: monospace; color: #38bdf8;">
+          TF-IDF(t, d, D) = TF(t, d) &times; log( (1 + |D|) / (1 + DF(t, D)) ) + 1
+        </div>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="tl-stat-mini text-start p-3">
+              <strong class="text-light d-block mb-1">N-Gram Range: (1, 2)</strong>
+              <span class="text-muted small">Captures both unigrams and contextual bigram pairs (e.g., "breaking video", "senate hearing").</span>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="tl-stat-mini text-start p-3">
+              <strong class="text-light d-block mb-1">Vocabulary Size: 35,000</strong>
+              <span class="text-muted small">Retains top 35,000 informative features while filtering extreme low/high document frequencies.</span>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="tl-stat-mini text-start p-3">
+              <strong class="text-light d-block mb-1">Sublinear TF Scaling</strong>
+              <span class="text-muted small">Applies logarithmic sublinear scaling <code>1 + log(TF)</code> to prevent very long articles from dominating.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: Machine Learning Models & Evaluation -->
+      <div class="tl-glass-panel p-4 p-md-5 mb-4">
+        <h4 class="fw-bold text-light mb-3 d-flex align-items-center gap-2">
+          <i class="fa-solid fa-brain text-success"></i> 4. Algorithms &amp; Benchmark Evaluation
+        </h4>
+        <p class="text-secondary mb-3">
+          TruthLens trains two distinct classification algorithms on a balanced 30,000-article corpus (23,997 train / 6,000 test holdout):
+        </p>
+
+        <div class="table-responsive mb-4">
+          <table class="table tl-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Optimization Objective</th>
+                <th class="text-center">Accuracy</th>
+                <th class="text-center">Precision</th>
+                <th class="text-center">Recall</th>
+                <th class="text-center">F1-Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong class="text-light">Logistic Regression</strong> (Primary)</td>
+                <td class="text-secondary small">L2-regularized log-loss optimization with sigmoid calibrated probabilities</td>
+                <td class="text-center text-success fw-bold">98.20%</td>
+                <td class="text-center text-light">98.56%</td>
+                <td class="text-center text-light">97.83%</td>
+                <td class="text-center text-cyan fw-bold">98.19%</td>
+              </tr>
+              <tr>
+                <td><strong class="text-light">Passive Aggressive Classifier</strong></td>
+                <td class="text-secondary small">Margin-based online hinge loss classifier with aggressive weight updates</td>
+                <td class="text-center text-success fw-bold">99.10%</td>
+                <td class="text-center text-light">99.26%</td>
+                <td class="text-center text-light">98.93%</td>
+                <td class="text-center text-cyan fw-bold">99.10%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="text-secondary small">
+          <strong>Why Logistic Regression is the Primary Model:</strong> While the Passive Aggressive Classifier achieves slightly higher margin accuracy, Logistic Regression outputs mathematically rigorous, calibrated probability distributions ($P(\text{Fake}|X)$ and $P(\text{Real}|X)$), enabling intuitive percentage confidence scoring for end users.
+        </p>
+      </div>
+
+      <!-- Section 5: Explainable AI (XAI) -->
+      <div class="tl-glass-panel p-4 p-md-5 mb-4">
+        <h4 class="fw-bold text-light mb-3 d-flex align-items-center gap-2">
+          <i class="fa-solid fa-magnifying-glass-chart text-info"></i> 5. Explainable AI (XAI) &amp; Token Attribution
+        </h4>
+        <p class="text-secondary">
+          Black-box predictions create skepticism. TruthLens incorporates Explainable AI (XAI) by mapping each non-zero TF-IDF token in the user's input directly to its learned feature weight:
+        </p>
+        <div class="p-3 rounded-3 mb-3" style="background: rgba(0,0,0,0.4); border: 1px solid var(--tl-border); font-family: monospace; color: #34d399;">
+          Influence(token) = TF-IDF(token) &times; &beta;<sub>token</sub>
+        </div>
+        <p class="text-secondary mb-0">
+          When $\beta > 0$, the token pushes the prediction towards <strong>Likely Fake</strong> (rendered with red highlights); when $\beta < 0$, it pushes towards <strong>Likely Real</strong> (rendered with green highlights).
+        </p>
+      </div>
+
+      <!-- Section 6: Ethical Disclaimer & Responsible AI -->
+      <div class="tl-glass-panel p-4 p-md-5 mb-4" style="border-left: 4px solid var(--tl-fake-red);">
+        <h4 class="fw-bold text-light mb-3 d-flex align-items-center gap-2">
+          <i class="fa-solid fa-scale-balanced text-danger"></i> 6. Responsible AI &amp; Ethical Considerations
+        </h4>
+        <div class="alert alert-danger bg-danger-subtle text-danger-emphasis border-0 p-3 rounded-3 mb-3">
+          <i class="fa-solid fa-triangle-exclamation me-2"></i>
+          <strong>CRITICAL PRINCIPLE: Predictions are stylistic estimates, NOT verified ground truth facts.</strong>
+        </div>
+        <p class="text-secondary leading-relaxed mb-3">
+          A machine learning model cannot independently verify physical reality, confirm external events, or cross-reference real-time news in real-time. TruthLens predicts whether an article's <em>linguistic presentation, writing tone, and vocabulary distribution</em> resemble verified news or known fabricated articles.
+        </p>
+        <h6 class="text-light fw-bold mb-2">Important Caveats to Keep in Mind:</h6>
+        <ul class="text-secondary d-flex flex-column gap-2 mb-0">
+          <li><strong>Satire &amp; Parody:</strong> Satirical articles (e.g., The Onion) often intentionally mimic formal journalistic structure or exaggerated tabloid phrasing, which may trigger mixed classifications.</li>
+          <li><strong>Breaking News &amp; Eyewitness Accounts:</strong> Rapid, unpolished reporting from citizens on breaking crises may use informal vocabulary without being intentionally deceptive.</li>
+          <li><strong>Direct Quotations:</strong> An accurate investigative report quoting a false or misleading speech might contain sensational vocabulary spoken by a source while remaining an accurate real report.</li>
+        </ul>
+      </div>
+
+      <!-- Section 7: Database Architecture -->
+      <div class="tl-glass-panel p-4 p-md-5">
+        <h4 class="fw-bold text-light mb-3 d-flex align-items-center gap-2">
+          <i class="fa-solid fa-database text-warning"></i> 7. MongoDB Persistence
+        </h4>
+        <p class="text-secondary">
+          All analysis events, predictions, model parameters, confidence scores, and timestamps are persisted in MongoDB collection <code>analysis_history</code>. In the event MongoDB is restarting or temporarily offline, TruthLens automatically falls back to an in-memory caching layer to guarantee 100% application uptime.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

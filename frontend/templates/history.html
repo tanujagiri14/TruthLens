@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}TruthLens — Historical News Credibility Records{% endblock %}
+
+{% block content %}
+<div class="pt-2 pb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <span class="tl-hero-badge mb-2">
+        <i class="fa-solid fa-database"></i> MongoDB Audit Log
+      </span>
+      <h2 class="display-6 fw-bold text-light mb-1">Analysis History</h2>
+      <p class="text-secondary small mb-0">
+        Review, inspect, or manage previous news predictions and linguistic telemetry.
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" id="exportJsonBtn">
+        <i class="fa-solid fa-download me-1"></i> Export JSON
+      </button>
+      <button class="btn btn-outline-danger btn-sm rounded-pill px-3" id="clearAllBtn">
+        <i class="fa-regular fa-trash-can me-1"></i> Clear History
+      </button>
+      <a href="{{ url_for('index_page') }}" class="btn btn-primary btn-sm rounded-pill px-3">
+        <i class="fa-solid fa-plus me-1"></i> New Analysis
+      </a>
+    </div>
+  </div>
+
+  <!-- Search and Filter Controls -->
+  <div class="tl-glass-panel p-3 mb-4">
+    <div class="row g-2 align-items-center">
+      <!-- Search Input -->
+      <div class="col-md-6 col-lg-7">
+        <div class="input-group">
+          <span class="input-group-text bg-dark border-secondary text-secondary">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </span>
+          <input 
+            type="text" 
+            class="form-control bg-dark text-light border-secondary" 
+            id="historySearchInput" 
+            placeholder="Search within news headlines, snippets, or article text...">
+        </div>
+      </div>
+
+      <!-- Filter Buttons -->
+      <div class="col-md-6 col-lg-5 text-md-end">
+        <div class="btn-group btn-group-sm" role="group" aria-label="Filter analyses">
+          <button type="button" class="btn btn-outline-secondary active" data-filter="">All</button>
+          <button type="button" class="btn btn-outline-success" data-filter="Likely Real">
+            <i class="fa-solid fa-circle-check me-1"></i> Likely Real
+          </button>
+          <button type="button" class="btn btn-outline-danger" data-filter="Likely Fake">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i> Likely Fake
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Table Container -->
+  <div class="tl-glass-panel p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold text-light mb-0 d-flex align-items-center gap-2">
+        <i class="fa-solid fa-table-list text-warning"></i> Stored Records
+      </h5>
+      <span class="badge bg-secondary-subtle text-secondary small" id="historyCountBadge">
+        0 analyses found
+      </span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table tl-table align-middle">
+        <thead>
+          <tr>
+            <th style="width: 40%;">Article Snippet</th>
+            <th class="text-center">Verdict</th>
+            <th class="text-center">Confidence</th>
+            <th>Model</th>
+            <th>Timestamp</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="historyTableBody">
+          <tr>
+            <td colspan="6" class="text-center text-muted py-5">
+              <span class="spinner-border spinner-border-sm me-2"></span> Loading analysis history from database...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Inspection Details Modal -->
+<div class="modal fade" id="inspectModal" tabindex="-1" aria-labelledby="inspectModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content bg-dark border-secondary text-light">
+      <div class="modal-header border-secondary border-opacity-50">
+        <div class="d-flex align-items-center gap-2">
+          <h5 class="modal-title fw-bold" id="inspectModalLabel">Analysis Details</h5>
+          <span class="badge bg-secondary-subtle text-secondary small" id="modalIdBadge"></span>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        
+        <!-- Verdict Banner -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 p-3 rounded-3 mb-4" id="modalVerdictBanner" style="background: rgba(255, 255, 255, 0.04); border: 1px solid var(--tl-border);">
+          <div class="d-flex align-items-center gap-2">
+            <div class="tl-verdict-badge" id="modalVerdictBadge">
+              <i class="fa-solid" id="modalVerdictIcon"></i>
+              <span id="modalVerdictText">Likely Real</span>
+            </div>
+            <span class="badge bg-dark border border-secondary text-secondary" id="modalModelText">Logistic Regression</span>
+          </div>
+          <div>
+            <span class="text-secondary small">Confidence:</span>
+            <strong class="fs-5 text-light ms-1" id="modalConfidenceText">95.0%</strong>
+          </div>
+        </div>
+
+        <!-- Full Text with Highlighted Elements -->
+        <div class="mb-4">
+          <h6 class="text-uppercase text-muted fw-bold small mb-2">Original Text &amp; Indicators</h6>
+          <div class="tl-highlight-box p-3" id="modalHighlightedText" style="max-height: 250px;">
+          </div>
+        </div>
+
+        <!-- Extracted Indicator Chips -->
+        <div class="mb-4">
+          <h6 class="text-uppercase text-muted fw-bold small mb-2">Top Vocabulary Indicators</h6>
+          <div class="d-flex flex-wrap gap-1" id="modalIndicatorsContainer">
+          </div>
+        </div>
+
+        <!-- Linguistic Stats Grid -->
+        <div class="mb-3">
+          <h6 class="text-uppercase text-muted fw-bold small mb-2">Linguistic Signals</h6>
+          <div class="row g-2">
+            <div class="col-6 col-md-3">
+              <div class="tl-stat-mini">
+                <div class="tl-stat-mini-val" id="modalWordCount">0</div>
+                <div class="tl-stat-mini-label">Words</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="tl-stat-mini">
+                <div class="tl-stat-mini-val" id="modalUpperRatio">0%</div>
+                <div class="tl-stat-mini-label">Uppercase</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="tl-stat-mini">
+                <div class="tl-stat-mini-val" id="modalExclamations">0</div>
+                <div class="tl-stat-mini-label">Exclamations</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="tl-stat-mini">
+                <div class="tl-stat-mini-val" id="modalLexDiversity">0%</div>
+                <div class="tl-stat-mini-label">Diversity</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-muted small">
+          <i class="fa-regular fa-clock me-1"></i> Analyzed on: <strong id="modalTimestampText">--</strong>
+        </div>
+
+      </div>
+      <div class="modal-footer border-secondary border-opacity-50">
+        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Clear Confirmation Modal -->
+<div class="modal fade" id="confirmClearModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-dark border-secondary text-light">
+      <div class="modal-header border-secondary border-opacity-50">
+        <h5 class="modal-title fw-bold text-danger d-flex align-items-center gap-2">
+          <i class="fa-solid fa-triangle-exclamation"></i> Clear All Analysis History?
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-secondary mb-0">
+          This action will permanently delete all stored analyses from MongoDB. This action cannot be undone. Are you sure you wish to proceed?
+        </p>
+      </div>
+      <div class="modal-footer border-secondary border-opacity-50">
+        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger btn-sm rounded-pill px-3" id="executeClearBtn">
+          Yes, Clear All Records
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

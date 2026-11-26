@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+
+{% block title %}TruthLens — Analytics &amp; Model Performance Dashboard{% endblock %}
+
+{% block extra_css %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="pt-2 pb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <span class="tl-hero-badge mb-2">
+        <i class="fa-solid fa-chart-line"></i> System Telemetry &amp; AI Evaluation
+      </span>
+      <h2 class="display-6 fw-bold text-light mb-1">Analytics Dashboard</h2>
+      <p class="text-secondary small mb-0">
+        Real-time metrics, historical analysis aggregates from MongoDB, and model benchmark evaluations.
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" id="refreshStatsBtn">
+        <i class="fa-solid fa-arrows-rotate me-1"></i> Refresh Data
+      </button>
+      <a href="{{ url_for('index_page') }}" class="btn btn-primary btn-sm rounded-pill px-3">
+        <i class="fa-solid fa-plus me-1"></i> New Analysis
+      </a>
+    </div>
+  </div>
+
+  <!-- Primary Metric Hero Cards -->
+  <div class="row g-3 mb-4">
+    <!-- Total Analyses -->
+    <div class="col-sm-6 col-lg-3">
+      <div class="tl-glass-panel tl-metric-hero-card">
+        <div class="d-flex justify-content-between align-items-center text-muted small">
+          <span class="text-uppercase fw-bold">Total Analyses</span>
+          <i class="fa-solid fa-layer-group text-primary fs-5"></i>
+        </div>
+        <div class="tl-metric-val" id="metricTotalAnalyses">0</div>
+        <div class="text-secondary small mt-1">
+          <i class="fa-solid fa-database me-1 text-info"></i> Stored in MongoDB
+        </div>
+      </div>
+    </div>
+
+    <!-- Predicted Real -->
+    <div class="col-sm-6 col-lg-3">
+      <div class="tl-glass-panel tl-metric-hero-card" style="border-left: 4px solid var(--tl-real-green);">
+        <div class="d-flex justify-content-between align-items-center text-muted small">
+          <span class="text-uppercase fw-bold">Predicted Real</span>
+          <i class="fa-solid fa-circle-check text-success fs-5"></i>
+        </div>
+        <div class="tl-metric-val text-success" id="metricRealCount">0</div>
+        <div class="text-secondary small mt-1">
+          Share: <strong class="text-light" id="metricRealPct">0%</strong> of submissions
+        </div>
+      </div>
+    </div>
+
+    <!-- Predicted Fake -->
+    <div class="col-sm-6 col-lg-3">
+      <div class="tl-glass-panel tl-metric-hero-card" style="border-left: 4px solid var(--tl-fake-red);">
+        <div class="d-flex justify-content-between align-items-center text-muted small">
+          <span class="text-uppercase fw-bold">Predicted Fake</span>
+          <i class="fa-solid fa-triangle-exclamation text-danger fs-5"></i>
+        </div>
+        <div class="tl-metric-val text-danger" id="metricFakeCount">0</div>
+        <div class="text-secondary small mt-1">
+          Share: <strong class="text-light" id="metricFakePct">0%</strong> of submissions
+        </div>
+      </div>
+    </div>
+
+    <!-- Avg Confidence -->
+    <div class="col-sm-6 col-lg-3">
+      <div class="tl-glass-panel tl-metric-hero-card">
+        <div class="d-flex justify-content-between align-items-center text-muted small">
+          <span class="text-uppercase fw-bold">Avg. Confidence</span>
+          <i class="fa-solid fa-gauge-high text-cyan fs-5"></i>
+        </div>
+        <div class="tl-metric-val text-cyan" id="metricAvgConfidence">0%</div>
+        <div class="text-secondary small mt-1">
+          Model conviction score
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Charts Section -->
+  <div class="row g-4 mb-4">
+    <!-- Real vs Fake Distribution Donut -->
+    <div class="col-lg-5">
+      <div class="tl-glass-panel p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-light mb-0">Analysis Class Distribution</h5>
+          <span class="badge bg-secondary-subtle text-secondary small">Live Aggregates</span>
+        </div>
+        <div style="position: relative; height: 260px;">
+          <canvas id="classDonutChart"></canvas>
+        </div>
+        <div class="d-flex justify-content-around text-center mt-3 pt-2 border-top border-secondary border-opacity-25 small">
+          <div>
+            <div class="text-success fw-bold fs-6" id="donutRealText">0</div>
+            <div class="text-muted">Likely Real</div>
+          </div>
+          <div>
+            <div class="text-danger fw-bold fs-6" id="donutFakeText">0</div>
+            <div class="text-muted">Likely Fake</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confidence Score Breakdown Bar Chart -->
+    <div class="col-lg-7">
+      <div class="tl-glass-panel p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-light mb-0">Confidence Score Distribution</h5>
+          <span class="badge bg-secondary-subtle text-secondary small">Tier Breakdown</span>
+        </div>
+        <div style="position: relative; height: 260px;">
+          <canvas id="confidenceBarChart"></canvas>
+        </div>
+        <div class="text-secondary small text-center mt-3 pt-2 border-top border-secondary border-opacity-25">
+          Distribution across High (&ge;85%), Moderate (65-84%), and Low (&lt;65%) confidence intervals.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Machine Learning Model Benchmark & Confusion Matrix -->
+  <div class="row g-4 mb-4">
+    <!-- Model Evaluation Comparison Table -->
+    <div class="col-lg-7">
+      <div class="tl-glass-panel p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-light mb-0 d-flex align-items-center gap-2">
+            <i class="fa-solid fa-microchip text-primary"></i> Trained Model Evaluation Benchmark
+          </h5>
+          <span class="badge bg-info-subtle text-info small">20% Test Holdout</span>
+        </div>
+        <p class="text-secondary small mb-3">
+          Evaluated against 6,000 holdout test articles from the balanced dataset (30,000 total samples).
+        </p>
+
+        <div class="table-responsive">
+          <table class="table tl-table align-middle">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th class="text-center">Accuracy</th>
+                <th class="text-center">Precision</th>
+                <th class="text-center">Recall</th>
+                <th class="text-center">F1-Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong class="text-light">Logistic Regression</strong>
+                  <div class="text-muted small">L2 Regularized (Primary Model)</div>
+                </td>
+                <td class="text-center text-success fw-bold" id="bmLrAcc">98.20%</td>
+                <td class="text-center text-light" id="bmLrPrec">98.56%</td>
+                <td class="text-center text-light" id="bmLrRec">97.83%</td>
+                <td class="text-center text-cyan fw-bold" id="bmLrF1">98.19%</td>
+              </tr>
+              <tr>
+                <td>
+                  <strong class="text-light">Passive Aggressive</strong>
+                  <div class="text-muted small">C=0.5 Online Linear Classifier</div>
+                </td>
+                <td class="text-center text-success fw-bold" id="bmPacAcc">99.10%</td>
+                <td class="text-center text-light" id="bmPacPrec">99.26%</td>
+                <td class="text-center text-light" id="bmPacRec">98.93%</td>
+                <td class="text-center text-cyan fw-bold" id="bmPacF1">99.10%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="text-muted small mt-2">
+          <i class="fa-solid fa-circle-info me-1 text-info"></i>
+          <strong>Why Logistic Regression is Primary:</strong> Logistic Regression natively computes mathematically calibrated probabilistic confidence curves via the sigmoid function, whereas PAC provides linear hinge boundaries.
+        </div>
+      </div>
+    </div>
+
+    <!-- Confusion Matrix Visualizer -->
+    <div class="col-lg-5">
+      <div class="tl-glass-panel p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-light mb-0 d-flex align-items-center gap-2">
+            <i class="fa-solid fa-table-cells text-warning"></i> Confusion Matrix
+          </h5>
+          <span class="badge bg-secondary-subtle text-secondary small">Logistic Regression</span>
+        </div>
+
+        <div class="mb-3">
+          <table class="tl-matrix-table">
+            <thead>
+              <tr>
+                <th style="width: 25%;"></th>
+                <th class="text-center small text-secondary">Pred. Real</th>
+                <th class="text-center small text-secondary">Pred. Fake</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th class="small text-secondary text-end pe-2">Actual Real</th>
+                <td class="tl-matrix-cell cell-tn">
+                  <div class="text-success fw-bold fs-5" id="cmTN">2,957</div>
+                  <div class="text-muted small" style="font-size: 0.72rem;">True Negative (TN)</div>
+                </td>
+                <td class="tl-matrix-cell cell-fp">
+                  <div class="text-danger fw-bold fs-5" id="cmFP">43</div>
+                  <div class="text-muted small" style="font-size: 0.72rem;">False Positive (FP)</div>
+                </td>
+              </tr>
+              <tr>
+                <th class="small text-secondary text-end pe-2">Actual Fake</th>
+                <td class="tl-matrix-cell cell-fn">
+                  <div class="text-danger fw-bold fs-5" id="cmFN">65</div>
+                  <div class="text-muted small" style="font-size: 0.72rem;">False Negative (FN)</div>
+                </td>
+                <td class="tl-matrix-cell cell-tp">
+                  <div class="text-success fw-bold fs-5" id="cmTP">2,935</div>
+                  <div class="text-muted small" style="font-size: 0.72rem;">True Positive (TP)</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="d-flex justify-content-between text-muted small px-1">
+          <span>Total Test Items: <strong>6,000</strong></span>
+          <span>Correctly Classified: <strong class="text-success" id="cmTotalCorrect">5,892 (98.2%)</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Indicative Feature Vocabulary Breakdown -->
+  <div class="row g-4 mb-4">
+    <!-- Top Fake News Feature Indicators -->
+    <div class="col-md-6">
+      <div class="tl-glass-panel p-4 h-100">
+        <h5 class="fw-bold text-light mb-1 d-flex align-items-center gap-2">
+          <i class="fa-solid fa-triangle-exclamation text-danger"></i> Top Sensational / Fake Indicators
+        </h5>
+        <p class="text-secondary small mb-3">
+          Tokens and n-grams with the strongest positive model coefficients pushing towards "Likely Fake".
+        </p>
+        <div id="topFakeTermsList" class="d-flex flex-column gap-2">
+          <!-- Populated by JavaScript -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Real News Feature Indicators -->
+    <div class="col-md-6">
+      <div class="tl-glass-panel p-4 h-100">
+        <h5 class="fw-bold text-light mb-1 d-flex align-items-center gap-2">
+          <i class="fa-solid fa-circle-check text-success"></i> Top Journalistic / Real Indicators
+        </h5>
+        <p class="text-secondary small mb-3">
+          Tokens and n-grams with the strongest negative model coefficients pushing towards "Likely Real".
+        </p>
+        <div id="topRealTermsList" class="d-flex flex-column gap-2">
+          <!-- Populated by JavaScript -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Analyses Activity from MongoDB -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="tl-glass-panel p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-light mb-0 d-flex align-items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-info"></i> Recent Submissions Activity
+          </h5>
+          <a href="{{ url_for('history_page') }}" class="btn btn-sm btn-outline-info rounded-pill px-3">
+            View All in History <i class="fa-solid fa-arrow-right ms-1"></i>
+          </a>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table tl-table align-middle">
+            <thead>
+              <tr>
+                <th>Snippet</th>
+                <th>Prediction</th>
+                <th>Confidence</th>
+                <th>Model</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="recentAnalysesTableBody">
+              <tr>
+                <td colspan="5" class="text-center text-muted py-4">
+                  <span class="spinner-border spinner-border-sm me-2"></span> Loading recent activity...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

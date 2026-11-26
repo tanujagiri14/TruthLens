@@ -1,0 +1,381 @@
+{
+  "trained_at": "2026-10-23 07:29:42 UTC",
+  "training_duration_seconds": 28.71,
+  "dataset_size": 29997,
+  "train_samples": 23997,
+  "test_samples": 6000,
+  "vocabulary_size": 35000,
+  "primary_model": "Logistic Regression",
+  "models": {
+    "logistic_regression": {
+      "name": "Logistic Regression (L2 Regularized)",
+      "accuracy": 0.982,
+      "precision": 0.9856,
+      "recall": 0.9783,
+      "f1_score": 0.9819,
+      "confusion_matrix": {
+        "true_negative": 2957,
+        "false_positive": 43,
+        "false_negative": 65,
+        "true_positive": 2935
+      },
+      "matrix_raw": [
+        [
+          2957,
+          43
+        ],
+        [
+          65,
+          2935
+        ]
+      ]
+    },
+    "passive_aggressive": {
+      "name": "Passive Aggressive Classifier",
+      "accuracy": 0.991,
+      "precision": 0.9926,
+      "recall": 0.9893,
+      "f1_score": 0.991,
+      "confusion_matrix": {
+        "true_negative": 2978,
+        "false_positive": 22,
+        "false_negative": 32,
+        "true_positive": 2968
+      },
+      "matrix_raw": [
+        [
+          2978,
+          22
+        ],
+        [
+          32,
+          2968
+        ]
+      ]
+    }
+  },
+  "top_fake_indicators": [
+    {
+      "term": "video",
+      "weight": 12.7262
+    },
+    {
+      "term": "just",
+      "weight": 9.2519
+    },
+    {
+      "term": "don",
+      "weight": 7.0649
+    },
+    {
+      "term": "gop",
+      "weight": 7.0204
+    },
+    {
+      "term": "watch",
+      "weight": 6.6313
+    },
+    {
+      "term": "like",
+      "weight": 6.2808
+    },
+    {
+      "term": "didn",
+      "weight": 5.8116
+    },
+    {
+      "term": "doesn",
+      "weight": 5.7588
+    },
+    {
+      "term": "com",
+      "weight": 5.4151
+    },
+    {
+      "term": "president obama",
+      "weight": 5.3575
+    },
+    {
+      "term": "hillary",
+      "weight": 5.3356
+    },
+    {
+      "term": "president trump",
+      "weight": 5.3166
+    },
+    {
+      "term": "ve",
+      "weight": 5.2834
+    },
+    {
+      "term": "america",
+      "weight": 5.2652
+    },
+    {
+      "term": "pic",
+      "weight": 5.1874
+    },
+    {
+      "term": "twitter com",
+      "weight": 5.1532
+    },
+    {
+      "term": "pic twitter",
+      "weight": 5.1219
+    },
+    {
+      "term": "read",
+      "weight": 5.034
+    },
+    {
+      "term": "fact",
+      "weight": 4.9147
+    },
+    {
+      "term": "isn",
+      "weight": 4.6986
+    },
+    {
+      "term": "obama",
+      "weight": 4.6666
+    },
+    {
+      "term": "know",
+      "weight": 4.4115
+    },
+    {
+      "term": "ll",
+      "weight": 4.2815
+    },
+    {
+      "term": "actually",
+      "weight": 4.2514
+    },
+    {
+      "term": "image",
+      "weight": 3.8097
+    },
+    {
+      "term": "right",
+      "weight": 3.7636
+    },
+    {
+      "term": "featured",
+      "weight": 3.6958
+    },
+    {
+      "term": "rep",
+      "weight": 3.6544
+    },
+    {
+      "term": "mr",
+      "weight": 3.6308
+    },
+    {
+      "term": "really",
+      "weight": 3.6008
+    },
+    {
+      "term": "trump",
+      "weight": 3.5731
+    },
+    {
+      "term": "featured image",
+      "weight": 3.4902
+    },
+    {
+      "term": "way",
+      "weight": 3.3536
+    },
+    {
+      "term": "breaking",
+      "weight": 3.3452
+    },
+    {
+      "term": "wasn",
+      "weight": 3.3442
+    },
+    {
+      "term": "entire",
+      "weight": 3.3072
+    },
+    {
+      "term": "thing",
+      "weight": 3.2617
+    },
+    {
+      "term": "sen",
+      "weight": 3.2274
+    },
+    {
+      "term": "went",
+      "weight": 3.1453
+    },
+    {
+      "term": "racist",
+      "weight": 3.1271
+    }
+  ],
+  "top_real_indicators": [
+    {
+      "term": "said",
+      "weight": 15.5724
+    },
+    {
+      "term": "washington",
+      "weight": 7.5662
+    },
+    {
+      "term": "president donald",
+      "weight": 7.5662
+    },
+    {
+      "term": "wednesday",
+      "weight": 7.191
+    },
+    {
+      "term": "tuesday",
+      "weight": 6.4498
+    },
+    {
+      "term": "thursday",
+      "weight": 6.1632
+    },
+    {
+      "term": "republican",
+      "weight": 5.4125
+    },
+    {
+      "term": "monday",
+      "weight": 5.2608
+    },
+    {
+      "term": "friday",
+      "weight": 5.2333
+    },
+    {
+      "term": "nov",
+      "weight": 4.8639
+    },
+    {
+      "term": "spokesman",
+      "weight": 4.7798
+    },
+    {
+      "term": "said statement",
+      "weight": 4.719
+    },
+    {
+      "term": "presidential",
+      "weight": 4.537
+    },
+    {
+      "term": "minister",
+      "weight": 4.3354
+    },
+    {
+      "term": "told",
+      "weight": 4.0051
+    },
+    {
+      "term": "trump said",
+      "weight": 3.9058
+    },
+    {
+      "term": "democratic",
+      "weight": 3.8875
+    },
+    {
+      "term": "reporters",
+      "weight": 3.8669
+    },
+    {
+      "term": "president barack",
+      "weight": 3.8119
+    },
+    {
+      "term": "told reporters",
+      "weight": 3.7403
+    },
+    {
+      "term": "comment",
+      "weight": 3.5359
+    },
+    {
+      "term": "representatives",
+      "weight": 3.5321
+    },
+    {
+      "term": "house representatives",
+      "weight": 3.5052
+    },
+    {
+      "term": "trade",
+      "weight": 3.3442
+    },
+    {
+      "term": "washington president",
+      "weight": 3.3282
+    },
+    {
+      "term": "house",
+      "weight": 3.3281
+    },
+    {
+      "term": "year",
+      "weight": 3.3151
+    },
+    {
+      "term": "said wednesday",
+      "weight": 3.2947
+    },
+    {
+      "term": "statement",
+      "weight": 3.2603
+    },
+    {
+      "term": "week",
+      "weight": 3.2211
+    },
+    {
+      "term": "senate",
+      "weight": 3.1496
+    },
+    {
+      "term": "republican presidential",
+      "weight": 3.1231
+    },
+    {
+      "term": "month",
+      "weight": 3.122
+    },
+    {
+      "term": "capital",
+      "weight": 2.9977
+    },
+    {
+      "term": "talks",
+      "weight": 2.989
+    },
+    {
+      "term": "said thursday",
+      "weight": 2.9755
+    },
+    {
+      "term": "rival",
+      "weight": 2.9676
+    },
+    {
+      "term": "agency",
+      "weight": 2.8678
+    },
+    {
+      "term": "nov election",
+      "weight": 2.769
+    },
+    {
+      "term": "representative",
+      "weight": 2.763
+    }
+  ]
+}

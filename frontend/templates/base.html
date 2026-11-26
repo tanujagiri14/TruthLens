@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}TruthLens — AI-Powered Fake News Detection System{% endblock %}</title>
+  <meta name="description" content="TruthLens utilizes Machine Learning, NLP, and TF-IDF feature extraction to analyze news headlines and articles for linguistic credibility patterns.">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg tl-navbar">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('index_page') }}">
+        <div class="tl-brand-icon">
+          <i class="fa-solid fa-magnifying-glass-chart"></i>
+        </div>
+        <span class="tl-brand-text">Truth<span style="color: var(--tl-brand-cyan);">Lens</span></span>
+      </a>
+
+      <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navbarTruthLens" aria-controls="navbarTruthLens" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="fa-solid fa-bars-staggered"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarTruthLens">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1">
+          <li class="nav-item">
+            <a class="nav-link tl-nav-link {% if active_page == 'home' %}active{% endif %}" href="{{ url_for('index_page') }}">
+              <i class="fa-solid fa-wand-magic-sparkles me-1 text-info"></i> Analyzer
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link tl-nav-link {% if active_page == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard_page') }}">
+              <i class="fa-solid fa-chart-pie me-1 text-primary"></i> Dashboard
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link tl-nav-link {% if active_page == 'history' %}active{% endif %}" href="{{ url_for('history_page') }}">
+              <i class="fa-solid fa-clock-rotate-left me-1 text-warning"></i> History
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link tl-nav-link {% if active_page == 'about' %}active{% endif %}" href="{{ url_for('about_page') }}">
+              <i class="fa-solid fa-book-open me-1 text-success"></i> Methodology
+            </a>
+          </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge rounded-pill bg-dark border border-secondary text-secondary py-2 px-3 d-flex align-items-center gap-2" id="dbStatusBadge">
+            <span class="spinner-grow spinner-grow-sm text-info" role="status" style="width: 8px; height: 8px;"></span>
+            <span id="dbStatusText">Checking DB...</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="flex-grow-1 py-4">
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <!-- Global Footer -->
+  <footer class="tl-footer">
+    <div class="container">
+      <div class="row align-items-center gy-3">
+        <div class="col-md-6 text-center text-md-start">
+          <div class="d-flex align-items-center gap-2 justify-content-center justify-content-md-start mb-1">
+            <i class="fa-solid fa-shield-halved text-cyan"></i>
+            <span class="fw-bold text-light">TruthLens AI Platform</span>
+            <span class="badge bg-secondary-subtle text-secondary" style="font-size: 0.7rem;">v2.0</span>
+          </div>
+          <p class="mb-0 text-muted small">
+            AI-Powered news credibility analysis using TF-IDF feature extraction, Machine Learning, and MongoDB persistence.
+          </p>
+        </div>
+        <div class="col-md-6 text-center text-md-end">
+          <p class="mb-1 text-muted small">
+            <i class="fa-solid fa-circle-info text-info me-1"></i>
+            Predictions are statistical probability estimates of linguistic writing patterns.
+          </p>
+          <span class="text-secondary small">Does not replace primary investigative journalism or fact-checking.</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5.3 Bundle JS with Popper -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+  <!-- Global Health & Status Check Script -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Check MongoDB / backend health
+      fetch('/api/health')
+        .then(res => res.json())
+        .then(data => {
+          const badge = document.getElementById('dbStatusBadge');
+          const text = document.getElementById('dbStatusText');
+          if (data.database && data.database.connected) {
+            badge.className = "badge rounded-pill bg-success-subtle text-success border border-success-subtle py-2 px-3 d-flex align-items-center gap-2";
+            badge.innerHTML = `<i class="fa-solid fa-database text-success"></i> MongoDB: Online (${data.database.database})`;
+          } else {
+            badge.className = "badge rounded-pill bg-warning-subtle text-warning border border-warning-subtle py-2 px-3 d-flex align-items-center gap-2";
+            badge.innerHTML = `<i class="fa-solid fa-memory text-warning"></i> Storage: Fallback Cache`;
+          }
+        })
+        .catch(() => {
+          const badge = document.getElementById('dbStatusBadge');
+          if (badge) {
+            badge.className = "badge rounded-pill bg-secondary text-light py-2 px-3";
+            badge.textContent = "Offline Mode";
+          }
+        });
+
+      // Enable all Bootstrap tooltips
+      const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+      tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+      });
+    });
+  </script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
